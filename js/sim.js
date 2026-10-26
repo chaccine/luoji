@@ -27,7 +27,7 @@
       if (!part.chip || !Array.isArray(part.chip.inputs) || !Array.isArray(part.chip.outputs)) throw new Error('自制芯片缺少接口');
       return { name: part.chip.name || '自制芯片', inputs: part.chip.inputs.length, outputs: part.chip.outputs.length };
     }
-    if (!TYPES[part.type]) throw new Error('未知元件类型：' + part.type);
+    if (!Object.prototype.hasOwnProperty.call(TYPES, part.type)) throw new Error('未知元件类型：' + part.type);
     return TYPES[part.type];
   }
   function validate(circuit, depth = 0, budget = { count: 0 }) {
@@ -42,6 +42,7 @@
       if (p.delay !== undefined && (!Number.isInteger(p.delay) || p.delay < 1 || p.delay > 100)) throw new Error('门延迟应在 1～100 之间');
       if (p.type === 'custom') {
         validate(p.chip.circuit, depth + 1, budget);
+        if (new Set(p.chip.inputs).size !== p.chip.inputs.length || new Set(p.chip.outputs).size !== p.chip.outputs.length) throw new Error('芯片接口不能重复');
         for (const id of p.chip.inputs) if (!p.chip.circuit.parts.some(q => q.id === id && SOURCE.has(q.type))) throw new Error('芯片输入接口无效');
         for (const id of p.chip.outputs) if (!p.chip.circuit.parts.some(q => q.id === id && q.type === 'led')) throw new Error('芯片输出接口无效');
       }
@@ -172,6 +173,7 @@
     const rows = []; let delay = 0;
     const ids = new Set(circuit.parts.map(p => p.id));
     if (level.inputs.some(id => !ids.has(id)) || level.outputs.some(id => !ids.has(id))) return { pass: false, error: '请保留关卡的输入和输出元件', rows, stars: 0 };
+    if (level.inputs.some(id => !SOURCE.has(circuit.parts.find(p => p.id === id).type)) || level.outputs.some(id => circuit.parts.find(p => p.id === id).type !== 'led')) return { pass: false, error: '关卡输入必须为开关、按钮或时钟，输出必须为指示灯', rows, stars: 0 };
     for (const row of level.tests) {
       try { sim.setInputs(row.inputs); } catch (e) { return { pass: false, error: e.message, rows, stars: 0 }; }
       const result = sim.settle(); delay = Math.max(delay, result.delay);

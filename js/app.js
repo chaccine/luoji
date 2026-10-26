@@ -71,11 +71,11 @@
     app.innerHTML = `<div class="home"><header class="home-head row"><div class="chip-art brand-mark" aria-hidden="true">门<i></i></div><div class="grow"><div class="head-note">从一颗与非门开始</div><h1>门电路工坊</h1></div>${iconButton('settings','settings','设置')}</header>
     <div class="home-grid"><section class="intro"><div class="hero-copy"><h2>一颗门，<br><span>无限可能。</span></h2><p>让抽象的逻辑，<br>变成指尖亮起的电路。<br>慢慢想，亲手搭。</p></div>${demoBoard()}
     <div class="stats"><div class="stat card"><div class="sub">已获星星</div><div class="value">${allStars()} <small>/ 72</small> <span class="star on">★</span></div></div><div class="stat card"><div class="sub">完成关卡</div><div class="value">${completed} <small>/ 24</small></div></div><div class="stat card"><div class="sub">自制芯片</div><div class="value">${chips.length} <small>个</small></div></div></div>
-    <button class="sandbox-entry card" data-action="sandbox"><span class="sandbox-icon">⊞</span><span class="grow"><b>自由沙盒</b><span class="sub" style="display:block;margin-top:3px">没有标准答案，搭点自己的东西</span></span>${icon('arrow')}</button></section>
+    </section>
     <section><div class="home-section-title row spread"><span>探索逻辑世界</span><span class="sub">四个章节 · 二十四次灵光一现</span></div><div class="chapters">${L.chapters.map((ch, index) => {
       const ls = L.levels.filter(l => l.chapter === index), unlocked = chapterUnlocked(index), total = ls.reduce((s,l) => s + (progress[l.id]?.stars || 0), 0);
       return `<button class="chapter card ${unlocked ? total < 18 ? 'current' : '' : 'locked'}" data-action="chapter" data-index="${index}" ${unlocked ? '' : 'aria-disabled="true"'}><span class="chip-art"><i></i>${String(index + 1).padStart(2,'0')}</span><span class="grow"><h3>${ch.title}</h3><span class="sub">${ch.description}</span><span class="progress-bars">${ls.map(l => `<span class="${solved(l) ? 'filled' : ''}" style="${solved(l) ? 'opacity:' + (.4 + progress[l.id].stars * .2) : ''}"></span>`).join('')}</span></span><span class="score">${unlocked ? `<span class="star on">★</span> ${total}<span class="sub"> / 18</span>` : '完成上一章<br>解锁'}</span></button>`;
-    }).join('')}</div></section></div><footer class="home-foot">把复杂拆成简单<span>·</span>每一次点亮，都是理解</footer></div>`;
+    }).join('')}</div></section></div><button class="sandbox-entry card" data-action="sandbox"><span class="sandbox-icon">⊞</span><span class="grow"><b>自由沙盒</b><span class="sub" style="display:block;margin-top:3px">没有标准答案，搭点自己的东西</span></span>${icon('arrow')}</button><footer class="home-foot">把复杂拆成简单<span>·</span>每一次点亮，都是理解</footer></div>`;
   }
   function showChapter(index) {
     if (!chapterUnlocked(index)) { toast('完成上一章的全部关卡，即可解锁'); return; }
@@ -337,6 +337,18 @@
   function settingsDialog(){modalBody('工坊设置',`<div class="settings-row"><span>轻触音效</span><button class="soft" data-action="settings-mute">${settings.muted?'已关闭':'已开启'}</button></div><div class="settings-row"><span>触觉反馈</span><button class="soft" data-action="settings-vibrate">${settings.vibrate?'已开启':'已关闭'}</button></div><p style="margin-top:17px">所有进度与设计保存在这台设备的浏览器中。没有账号，也不需要网络。</p><div class="selection-instructions">在电路板上：拖动元件移动，拖动空白处平移，双指或滚轮缩放。<br><span class="kbd">撤销</span> 支持组合键，接线面板支持键盘操作。</div>`);}
   function sandboxHelp(){modalBody('欢迎来到自由沙盒','<p>从底部拖入元件，也可以点击添加。将输出引脚连接到输入引脚；同一个输出可以分叉，多路信号不能同时驱动一个输入。</p><div class="hint"><p>轻点开关改变电平，按住按钮产生脉冲。添加时钟后点击“时钟”开始运行，或用单步观察每一次边沿。</p></div><div class="hint"><p>“分析”可以查看组合电路真值表与信号波形。“更多”可以保存、打开、导入或导出设计。封装完整电路，让它成为你自己的芯片。</p></div><div class="modal-actions"><button class="primary" data-action="close">开始创造</button></div>');}
   function getState(){return {screen,level:currentLevel?.id||null,circuit:editor?S.clone(editor.circuit):null,simulation:editor?editor.sim.getState():null,view:editor?{...editor.view}:null,selection:editor?[...editor.selection]:[],progress:S.clone(progress),chips:S.clone(chips),designs:S.clone(designs),clockRunning,undo:editor?.history.length||0,redo:editor?.future.length||0,lastResult:S.clone(lastResult)};}
+  function hookAddPart(type, x, y, extra = {}) {
+    if (!editor) throw new Error('请先打开电路');
+    if (typeof type === 'object' && type) { const part = type; const { type: kind, x: px, y: py, ...options } = part; return editor.placePart(kind, px, py, options); }
+    if (typeof x === 'object' && x) { const { x: px, y: py, ...options } = x; return editor.placePart(type, px, py, options); }
+    return editor.placePart(type, x, y, extra);
+  }
+  function hookAddWire(from, to, fromPin = 0, toPin = 0) {
+    if (!editor) throw new Error('请先打开电路');
+    if (from && from.from && from.to && to === undefined) return editor.wire(from.from, from.to);
+    if (typeof to === 'number' && typeof fromPin === 'string') return editor.wire({ part: from, pin: to }, { part: fromPin, pin: toPin });
+    return editor.wire(typeof from === 'string' ? { part: from, pin: fromPin } : from, typeof to === 'string' ? { part: to, pin: toPin } : to);
+  }
   document.addEventListener('click',event=>{
     const target=event.target.closest('[data-action]');if(!target||target.disabled)return;const action=target.dataset.action;
     try{
@@ -399,19 +411,21 @@
   document.addEventListener('visibilitychange',()=>{if(document.hidden){saveDraft();clockRunning=false;updateClockButton();}});
   setInterval(()=>{if(editor&&clockRunning&&!testing&&!document.hidden)editor.tickClocks();},650);
   window.__game={
-    version:1,levels:L.levels,loadLevel,loadReference(id=currentLevel?.id){const l=L.getLevel(id);return loadLevel(id,{circuit:l.reference,principle:false});},
+    version:1,levels:L.levels,getLevels(){return S.clone(L.levels);},loadLevel,loadReference(id=currentLevel?.id){const l=L.getLevel(id);return loadLevel(id,{circuit:l.reference,principle:false});},
     openSandbox:sandbox,home,getState,
-    placePart(type,x,y,extra={}){if(!editor)throw new Error('请先打开电路');return editor.placePart(type,x,y,extra);},
+    addPart:hookAddPart,placePart:hookAddPart,addWire:hookAddWire,
     placeChip(id,x,y){const chip=chips.find(c=>c.id===id);if(!chip)throw new Error('没有找到芯片');return editor.placePart('custom',x,y,{chip});},
-    wire(from,to,fromPin=0,toPin=0){return editor.wire(typeof from==='string'?{part:from,pin:fromPin}:from,typeof to==='string'?{part:to,pin:toPin}:to);},
+    wire:hookAddWire,
     toggle(id,value){return editor.toggle(id,value);},setInput(id,value){return editor.toggle(id,value);},
     select(ids){editor.selection=new Set(Array.isArray(ids)?ids:[ids]);editor.changed(false);},deleteSelection(){return editor.deleteSelection();},
     undo(){return editor.undo();},redo(){return editor.redo();},runTest(options={show:false}){return runTest(options);},
     getCircuit(){return S.clone(editor.circuit);},setCircuit(circuit){validateImportCircuit(circuit);editor.setCircuit(circuit);editor.fit();return getState();},
     tick(){editor.tickClocks();return editor.sim.getState();},step(){editor.sim.step();editor.signal();return editor.sim.getState();},
     save:saveDesign,load:loadDesign,listDesigns(){return S.clone(designs);},exportJSON,importJSON,packageChip,
+    saveSandbox:saveDesign,loadSandbox:loadDesign,exportSandbox:exportJSON,importSandbox:importJSON,
+    sandbox:{save:saveDesign,load:loadDesign,exportJSON,importJSON,packageChip,listDesigns(){return S.clone(designs);}},
     getTruthTable:truthTable,getWaveform(){return S.clone(wave);},getChips(){return S.clone(chips);},
-    setMuted(value){settings.muted=!!value;write('settings',settings);},getProgress(){return S.clone(progress);},showPrinciple,showHints
+    setMuted(value){settings.muted=!!value;write('settings',settings);},getProgress(){return S.clone(progress);},showPrinciple,showHints,openHelp(){currentLevel?showHints():sandboxHelp();}
   };
   home();
 })();

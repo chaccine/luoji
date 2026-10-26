@@ -118,3 +118,26 @@ test('时钟步进记录波形，反馈电路使用时序分析',()=>{
   const {game}=boot();game.loadReference(23);game.openSandbox(game.getCircuit());game.setInput('复位',1);game.setInput('时钟',0);game.setInput('复位',0);
   game.tick();assert.equal(game.getState().simulation.values['状态0'][0],1);assert.ok(game.getWaveform().length>1);assert.equal(game.getTruthTable().sequential,true);
 });
+
+test('约定的浏览器驱动 API 支持对象与位置参数，并能打开三级提示',()=>{
+  const {game,elements}=boot();
+  for(const name of ['loadLevel','getLevels','addPart','addWire','runTest','getState','openHelp','saveSandbox','exportSandbox'])assert.equal(typeof game[name],'function',name);
+  const levels=game.getLevels();assert.equal(levels.length,24);levels[0].title='修改副本';assert.equal(game.getLevels()[0].title,'非门');
+  game.loadLevel('关卡1',{principle:false});game.openHelp();assert.equal(elements.get('modal').open,true);
+  assert.match(elements.get('modal-content').innerHTML,/思路/);assert.match(elements.get('modal-content').innerHTML,/详细原理/);assert.match(elements.get('modal-content').innerHTML,/建议先自己试试/);
+  game.openSandbox({parts:[],wires:[]});
+  const a=game.addPart({type:'switch',id:'输入',x:20,y:30}),n=game.addPart('NOT',{x:160,y:30}),led=game.addPart('led',300,30);
+  game.addWire({from:{part:a.id,pin:0},to:{part:n.id,pin:0}});game.addWire(n.id,0,led.id,0);
+  assert.equal(game.getState().simulation.values[led.id][0],1);
+  const design=game.sandbox.save('接口测试');assert.equal(design.name,'接口测试');
+  assert.equal(JSON.parse(game.exportSandbox()).format,'luoji-circuit');
+  game.sandbox.importJSON(game.sandbox.exportJSON());assert.equal(game.getCircuit().parts.length,3);
+});
+
+test('错误元件添加不会损坏当前电路或污染撤销栈',()=>{
+  const {game}=boot();game.openSandbox({parts:[],wires:[]});game.addPart({id:'固定编号',type:'switch',x:10,y:20});
+  const before=plain(game.getState());
+  assert.throws(()=>game.addPart({id:'固定编号',type:'switch',x:30,y:40}),/重复/);
+  assert.throws(()=>game.addPart('NOT',10,20,{delay:-1}),/延迟/);
+  assert.deepEqual(plain(game.getCircuit()),before.circuit);assert.equal(game.getState().undo,before.undo);
+});

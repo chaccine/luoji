@@ -102,7 +102,8 @@
       const pos = this.world({ x: this.width / 2, y: this.height / 2 });
       let id; do { id = '元件' + ++this.serial; } while (this.circuit.parts.some(p => p.id === id));
       const p = { id, type, x: Number.isFinite(x) ? x : pos.x - 40 + (this.serial % 3) * 18, y: Number.isFinite(y) ? y : pos.y - 30 + (this.serial % 4) * 18, ...S.clone(extra) };
-      S.spec(p); this.remember(); this.circuit.parts.push(p); this.selection = new Set([p.id]); this.selectedWire = -1;
+      S.validate({ parts: [...this.circuit.parts, p], wires: this.circuit.wires });
+      this.remember(); this.circuit.parts.push(p); this.selection = new Set([p.id]); this.selectedWire = -1;
       this.rebuild(); this.changed(); this.feedback(); return S.clone(p);
     }
     wire(from, to) {

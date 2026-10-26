@@ -157,3 +157,9 @@ test('选区封装保持接口顺序，导出再导入不共享可变状态', ()
   const data=JSON.parse(JSON.stringify(chip));data.circuit.parts[0].value=1;assert.equal(chip.circuit.parts[0].value,undefined);
   assert.equal(S.verify(JSON.parse(JSON.stringify(packaged(l,3))),l).pass,true);
 });
+
+test('拒绝原型名称元件、重复芯片接口与被替换的关卡输出', () => {
+  assert.throws(()=>S.validate({parts:[{id:'坏',type:'toString'}],wires:[]}),/未知/);
+  const level=L.getLevel(7),c=packaged(level);c.parts.at(-1).chip.inputs=['甲','甲'];assert.throws(()=>S.validate(c),/接口不能重复/);
+  const wrong=S.clone(L.getLevel(1).reference);wrong.parts.find(p=>p.id==='结果').type='NOT';assert.equal(S.verify(wrong,L.getLevel(1)).pass,false);
+});
