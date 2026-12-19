@@ -1,0 +1,397 @@
+@charset "UTF-8";
+/* 分析面板：真值表实时高亮 与 逻辑时间轴波形 */
+dialog.analysis-modal {
+  width: min(760px, calc(100vw - 28px));
+}
+
+.analysis-tabs {
+  display: flex;
+  gap: 6px;
+  padding: 3px;
+  border-radius: 10px;
+  background: #f2ebe0;
+  border: 1px solid var(--line);
+}
+
+.analysis-tab {
+  flex: 1;
+  padding: 7px 10px;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 500;
+  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+  white-space: nowrap;
+}
+
+.analysis-tab.is-active {
+  background: var(--card);
+  color: var(--accent);
+  font-weight: 650;
+  box-shadow: 0 2px 6px #755c3614;
+}
+
+.analysis-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.analysis-placeholder {
+  padding: 14px 10px;
+  border-radius: 10px;
+  background: #f7f2ea;
+  border: 1px dashed var(--line-strong);
+  font-size: 11px;
+  color: var(--muted);
+  text-align: center;
+  line-height: 1.7;
+}
+
+/* 真值表 */
+.truth-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.truth-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.truth-summary-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  background: #f2ebe0;
+  color: var(--ink-soft);
+}
+
+.truth-summary-badge.is-pass {
+  background: var(--green-soft);
+  color: var(--green);
+}
+
+.truth-summary-badge.is-fail {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.table-scroll {
+  max-height: 290px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fbf7ef;
+}
+
+.side-panel .table-scroll {
+  max-height: 230px;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+}
+
+th {
+  font-weight: 500;
+  color: #7d6d58;
+  padding: 7px 6px;
+  border-bottom: 1px solid #e5d9c7;
+  white-space: nowrap;
+  position: sticky;
+  top: 0;
+  background: #f5eee2;
+  z-index: 1;
+}
+
+tr.truth-col-group th {
+  font-family: var(--font-sans);
+  font-size: 10px;
+  letter-spacing: 0.5px;
+  padding: 4px 6px;
+  color: #8f7c63;
+  background: #efe6d7;
+}
+
+tr.truth-col-group th.group-input {
+  color: #6b7660;
+}
+
+tr.truth-col-group th.group-expected {
+  color: #6d7f5e;
+}
+
+tr.truth-col-group th.group-actual {
+  color: #b1722e;
+}
+
+td {
+  padding: 6px 6px;
+  text-align: center;
+  border-bottom: 1px solid #efe7db;
+  white-space: nowrap;
+}
+
+.truth-table tbody tr[data-truth-row],
+.truth-table tbody tr[data-truth-step] {
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+
+.truth-table tbody tr[data-truth-row]:hover,
+.truth-table tbody tr[data-truth-step]:hover {
+  background: #f6ecda;
+}
+
+.truth-table tbody tr.is-active {
+  background: var(--orange-soft);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.truth-table tbody tr.is-active td {
+  border-bottom-color: #ebd4ad;
+}
+
+.truth-step-label {
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  color: var(--ink-soft);
+  text-align: left;
+  max-width: 110px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.one {
+  color: #c57e2d;
+  font-weight: 700;
+}
+
+.zero {
+  color: #a99b87;
+}
+
+.pass-cell {
+  color: var(--green);
+  font-weight: 700;
+}
+
+.fail-cell {
+  color: var(--danger);
+  font-weight: 700;
+}
+
+.truth-mini {
+  padding: 7px 10px;
+  border-radius: var(--radius-md);
+  background: #f7f1e7;
+  margin: 14px 0;
+}
+
+.truth-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.truth-pagination .soft {
+  padding: 5px 10px;
+  font-size: 11px;
+}
+
+.truth-step-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.truth-step-controls .soft {
+  padding: 5px 10px;
+  font-size: 11px;
+}
+
+/* 逻辑时间轴波形 */
+.wave-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+}
+
+.wave-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.wave-toolbar .soft {
+  padding: 5px 10px;
+  font-size: 11px;
+}
+
+.wave-range-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.wave-canvas-wrap {
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+  background: #f5f1e8;
+}
+
+.wave-canvas {
+  width: 100%;
+  min-height: 140px;
+  background: #f5f1e8;
+  display: block;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.wave-cursor-readout {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 7px 9px;
+  border-radius: 9px;
+  background: #f7f1e7;
+  border: 1px solid var(--line);
+  font-size: 11px;
+}
+
+.wave-cursor-time {
+  font-family: var(--font-mono);
+  font-weight: 650;
+  color: var(--accent);
+  padding-right: 4px;
+  white-space: nowrap;
+}
+
+.wave-readout-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: #ede6d9;
+  color: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+}
+
+.wave-readout-chip.is-one {
+  background: var(--orange-soft);
+  color: #a96722;
+  border: 1px solid #e7c089;
+}
+
+.wave-readout-chip.is-clock.is-one {
+  background: var(--green-soft);
+  color: var(--green);
+  border: 1px solid #b9ccb0;
+}
+
+.wave-osc-note {
+  font-size: 11px;
+  color: var(--danger);
+  background: var(--danger-soft);
+  border: 1px solid #e8c3ad;
+  padding: 6px 9px;
+  border-radius: 8px;
+}
+
+/* 信号选择列表（最多 16 路，支持内部节点） */
+.wave-signal-picker {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fbf7ef;
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.wave-signal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--ink-soft);
+}
+
+.wave-signal-count {
+  font-family: var(--font-mono);
+  color: var(--accent);
+}
+
+.wave-signal-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  max-height: 112px;
+  overflow-y: auto;
+}
+
+.wave-signal-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 7px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  font-size: 11px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.wave-signal-chip input {
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.wave-signal-chip.is-internal {
+  border-style: dashed;
+}
+
+.wave-signal-chip.is-selected {
+  background: var(--orange-soft);
+  border-color: #d9b078;
+}
+
+.wave-signal-chip small {
+  font-size: 9px;
+  color: var(--muted);
+}
+
+.wave-signal-hint {
+  font-size: 10px;
+  color: var(--muted);
+}

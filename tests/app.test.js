@@ -46,7 +46,10 @@ function boot(storage = new Map()) {
   });
   window.window=window;window.globalThis=window;
   const context=vm.createContext(window);
-  for(const file of ['sim.js','levels.js','editor.js','app.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../js',file),'utf8'),context,{filename:file});
+  // 严格按 index.html 中 <script src="js/..."> 的出现顺序加载，保证与浏览器一致。
+  const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+  const scripts=[...html.matchAll(/<script\b[^>]*\bsrc="(js\/[^"]+)"/g)].map(m=>m[1]).filter(f=>fs.existsSync(path.join(__dirname,'..',f)));
+  for(const file of scripts)vm.runInContext(fs.readFileSync(path.join(__dirname,'..',file),'utf8'),context,{filename:file});
   return {game:window.__game,elements,storage,window};
 }
 const plain=value=>JSON.parse(JSON.stringify(value));

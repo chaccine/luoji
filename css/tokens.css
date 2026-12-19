@@ -1,0 +1,65 @@
+@charset "UTF-8";
+/* 设计令牌：明亮工科工作坊审美 */
+:root {
+  color-scheme: light;
+
+  /* 色彩 */
+  --paper: #f6f1e8;
+  --paper-soft: #faf6ee;
+  --card: #fffdf8;
+  --ink: #352e27;
+  --ink-soft: #746655;
+  --muted: #8a7d6c;
+  --line: #e4dacb;
+  --line-strong: #d5c7b2;
+
+  --accent: #c2843d;
+  --accent-bright: #dfa14e;
+  --orange: #e89b4b;
+  --orange-soft: #fdf1dc;
+  --orange-line: #e4ba83;
+
+  --green: #647c55;
+  --green-soft: #edf3e8;
+  --danger: #b2633e;
+  --danger-soft: #faede5;
+
+  --pcb: #e4ecdd;
+  --pcb-line: #ccd9c1;
+  --pcb-ink: #6f7e64;
+
+  --chip-top: #363735;
+  --chip-bottom: #1e201e;
+  --chip-ink: #e0b47a;
+
+  /* 排版 */
+  --font-sans: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* 圆角与阴影 */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --shadow-card: 0 7px 24px #82664910;
+  --shadow-btn: 0 2px 4px #755c3610;
+  --shadow-primary: 0 4px 12px #ca8b4230;
+  --shadow-dialog: 0 22px 80px #4a3a2a40;
+
+  /* 间距 */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+
+  /* 层级 */
+  --z-toast: 20;
+  --z-ghost: 30;
+
+  font-family: var(--font-sans);
+  color: var(--ink);
+  background: var(--paper);
+  font-synthesis: none;
+}
